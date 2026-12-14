@@ -190,8 +190,15 @@ def exact_match(target: Any, expected: Any) -> bool:
 
 
 def must_include(target: Any, needle: Any) -> bool:
-    """Case-insensitive substring check."""
-    return _coerce_str(needle).lower() in _coerce_str(target).lower()
+    """Case-insensitive substring check.
+
+    A numeric needle must match a whole number, so "1" is not found in "12".
+    """
+    n = _coerce_str(needle).lower()
+    t = _coerce_str(target).lower()
+    if re.fullmatch(r"-?\d+(?:\.\d+)?", n.strip()):
+        return re.search(r"(?<![\d.])" + re.escape(n.strip()) + r"(?![\d]|\.\d)", t) is not None
+    return n in t
 
 
 def fuzzy_match(target: Any, expected: Any, threshold: float = 0.78) -> bool:
