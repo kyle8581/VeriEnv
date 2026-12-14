@@ -209,11 +209,29 @@ def must_include_all(target: Any, needles: Iterable[Any]) -> bool:
     return all(_coerce_str(n).lower() in t for n in needles)
 
 
+def _first_number(x: Any) -> float | None:
+    m = re.search(r"-?\d+(?:\.\d+)?", _coerce_str(x).replace(",", ""))
+    return float(m.group()) if m else None
+
+
+def geq(target: Any, expected: Any) -> bool:
+    """Numeric check: the first number in target is >= expected."""
+    t = _first_number(target)
+    e = _first_number(expected)
+    return t is not None and e is not None and t >= e
+
+
 _FUNC_MAP = {
     "exact_match": exact_match,
     "must_include": must_include,
     "fuzzy_match": fuzzy_match,
     "must_include_all": must_include_all,
+    # Op names used by the shipped coursera.org, discogs and weather task files
+    "eq": exact_match,
+    "contains": must_include,
+    "includes": must_include,
+    "check_include": must_include,
+    "geq": geq,
 }
 
 
